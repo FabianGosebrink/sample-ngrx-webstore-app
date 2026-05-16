@@ -1,0 +1,1 @@
+# sample-ngrx-webstore-app
