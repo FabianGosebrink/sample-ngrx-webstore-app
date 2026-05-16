@@ -14,5 +14,4 @@ export class ProductListEntryComponent {
   removeClicked = output();
 
   productCategory = computed(() => CATEGORY_NAME_MAP[this.product().category as ProductCategory]);
-
 }

@@ -1,10 +1,10 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Product } from '../../../shared/models/product.models';
 import { HttpClient } from '@angular/common/http';
+import { Product } from '../models/product.models';
 
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
 export class ProductsService {
   private readonly http = inject(HttpClient);

@@ -1,11 +1,13 @@
 <a class="back-link" routerLink="products">Back</a>
-@if (product(); as product) {
+
+@if (store.productDetail(); as product) {
   <div class="detail-container">
     <app-product-image [imageUrl]="product.imageUrl" />
 
     <app-product-info
+      (addToCartClicked)="store.addToCart($event)"
       [product]="product"
-      (addToCartClicked)="onAddToCartClicked($event)"
     />
   </div>
 }
+
