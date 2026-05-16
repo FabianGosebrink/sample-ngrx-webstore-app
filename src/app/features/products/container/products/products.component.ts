@@ -1,59 +1,20 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { Router } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
-import { CATEGORY_NAME_MAP, Product, ProductCategory } from '../../../../shared/models/product.models';
-import { CheckoutService } from '../../../../shared/services/checkout.service';
+import { Component, inject } from '@angular/core';
 import { ProductCategoryComponent } from '../../presentational/product-category/product-category.component';
-import { ProductsService } from '../../service/products.service';
+import { ProductsStore } from './products.store';
+import { SearchComponent } from '../../presentational/search/search.component';
 
 @Component({
   selector: 'app-products',
-  imports: [ProductCategoryComponent],
+  imports: [ProductCategoryComponent, SearchComponent],
   templateUrl: './products.component.html',
-  styleUrl: './products.component.scss'
+  styleUrl: './products.component.scss',
+  providers: [ProductsStore]
 })
-export class ProductsComponent implements OnInit {
-  products = signal<{ category: string; products: Product[] }[]>([]);
-  private readonly productsService = inject(ProductsService);
-  private readonly checkoutService = inject(CheckoutService);
-  private readonly toastrService = inject(ToastrService);
-  private readonly router = inject(Router);
+export class ProductsComponent {
+  store = inject(ProductsStore);
 
-  ngOnInit() {
-    this.productsService.loadProducts().subscribe((products) => {
-      const categoryProductMap = products.reduce(
-        (result: Record<string, Product[]>, product) => {
-          const category = product.category;
-
-          if (!result[category]) {
-            result[category] = [];
-          }
-
-          result[category].push(product);
-
-          return result;
-        },
-        {}
-      );
-
-      const groupedByCategory = Object.keys(categoryProductMap).map(
-        (category) => ({
-          category: CATEGORY_NAME_MAP[category as ProductCategory],
-          products: categoryProductMap[category]
-        })
-      );
-
-      this.products.set(groupedByCategory);
-    });
-  }
-
-  onProductClicked(id: string): void {
-    this.router.navigate(['products', id]);
-  }
-
-  onCartClicked(product: Product): void {
-    this.checkoutService.addToCart(product).subscribe(() => {
-      this.toastrService.success('Item Added to Cart');
-    });
+  constructor() {
+    const query = this.store.searchTerm;
+    this.store.loadByQuery(query);
   }
 }
