@@ -1,35 +1,21 @@
-import { Component, inject, input } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { Component, inject, input, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
-import { switchMap } from 'rxjs';
-import { Product } from '../../../../shared/models/product.models';
-import { CheckoutService } from '../../../../shared/services/checkout.service';
 import { ProductImageComponent } from '../../presentational/product-image/product-image.component';
 import { ProductInfoComponent } from '../../presentational/product-info/product-info.component';
-import { ProductDetailService } from '../../service/product-detail.service';
+import { ProductDetailStore } from './product-detail.store';
 
 @Component({
   selector: 'app-product-detail',
   imports: [RouterLink, ProductImageComponent, ProductInfoComponent],
   templateUrl: './product-detail.component.html',
   styleUrl: './product-detail.component.scss',
+  providers: [ProductDetailStore]
 })
-export class ProductDetailComponent {
+export class ProductDetailComponent implements OnInit {
+  store = inject(ProductDetailStore);
   id = input.required<string>();
-  private readonly productDetailService = inject(ProductDetailService);
-  private readonly toastrService = inject(ToastrService);
 
-  product = toSignal(
-    toObservable(this.id).pipe(
-      switchMap((id) => this.productDetailService.loadProductDetail(id)),
-    ),
-  );
-  private readonly checkoutService = inject(CheckoutService);
-
-  onAddToCartClicked(product: Product): void {
-    this.checkoutService
-      .addToCart(product)
-      .subscribe(() => this.toastrService.success('Item Added to Cart'));
+  ngOnInit() {
+    this.store.loadProductIfNotLoaded(this.id);
   }
 }
